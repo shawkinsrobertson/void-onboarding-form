@@ -1,3 +1,6 @@
+import { useState, useEffect } from 'react';
+import type {CountryCode} from 'void-onboarding-form/app/onboarding/country-codes.ts';
+
 type ParentsProps = {
   parentOne: string;
   parentTwo: string;
@@ -6,7 +9,34 @@ type ParentsProps = {
   onComplete: () => void;
 };
 
-const names = [
+
+function App() {
+  const [data, setData] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/users'); //https://api.parser.name/?api_key=YOUR_KEY&endpoint=generate&country_code={country}&results=3
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const json = await response.json();
+        setData(json);
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (error) return <p>Error: {error}</p>;
+
+  //return array of names first + last to pass to generateNames function
+}
+
+const names = [ //no longer needed once api call is working
   "Avery",
   "Jordan",
   "Morgan",

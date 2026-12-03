@@ -31,23 +31,23 @@ export function Welcome() {
 
   return (
     <main className="onboarding-page">
-      <section className="onboarding-card" aria-labelledby="onboarding-title">
-        <p className="eyebrow">A little about you</p>
-        <h1 id="onboarding-title">Your story starts here.</h1>
-        <p className="intro">
-          Share a few details to make your experience your own.
-        </p>
-
+      <section className="onboarding-card" >
+        <div className="title" aria-labelledby="onboarding-title">
+          <h1 id="onboarding-title">Void</h1>
+        </div>
+        
         {isComplete ? (
           <div className="completion" role="status">
             <span className="completion-mark" aria-hidden="true">
               ✓
             </span>
-            <h2>You’re all set, {details.name}.</h2>
-            <p>Thanks for sharing a little about your story.</p>
+            <h2>Welcome back, {details.name}.</h2>
+            <p>“Nearby is the country they call life. You will know it by its seriousness.”</p>
+            <caption className="completion-caption">— Rainer Maria Rilke, <em>Book of Hours</em> I, 59</caption>
           </div>
         ) : (
           <>
+          <section className="step-and-indicator">
             <ol className="step-list" aria-label="Onboarding progress">
               {steps.map((label, index) => (
                 <li
@@ -87,10 +87,10 @@ export function Welcome() {
                 onComplete={() => setIsComplete(true)}
               />
             )}
+            </section>
           </>
         )}
       </section>
-      <p className="privacy-note">Your details stay yours.</p>
     </main>
   );
 }
@@ -109,16 +109,16 @@ function WelcomeStep({
   onContinue,
 }: WelcomeStepProps) {
   return (
-    <form
-      className="step-content"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onContinue();
-      }}
-    >
+      <form
+        className="step-content"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onContinue();
+        }}
+      >
       <div className="step-heading">
         <h2>First, the basics</h2>
-        <p>What should we call you, and when’s your birthday?</p>
+        <p>Choose your name and date of birth.</p>
       </div>
       <label className="field">
         <span>Your name</span>

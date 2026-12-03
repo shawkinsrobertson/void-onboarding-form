@@ -1,15 +1,8 @@
 import { useState } from "react";
 import { BirthTimeLocation } from "../onboarding/birth-time-location";
 import { Parents } from "../onboarding/parents";
-
-type OnboardingDetails = {
-  name: string;
-  birthDate: string;
-  continent: string;
-  birthTime: string;
-  parentOne: string;
-  parentTwo: string;
-};
+import { Review } from "../onboarding/review";
+import type { OnboardingDetails } from "../onboarding/types";
 
 const steps = ["Welcome", "Birth time & place", "Parents"];
 
@@ -42,6 +35,7 @@ export function Welcome() {
               ✓
             </span>
             <h2>Welcome back, {details.name}.</h2>
+            <Review details={details} />
             <p>“Nearby is the country they call life. You will know it by its seriousness.”</p>
             <caption className="completion-caption">— Rainer Maria Rilke, <em>Book of Hours</em> I, 59</caption>
           </div>
@@ -55,7 +49,7 @@ export function Welcome() {
                   aria-current={index === step ? "step" : undefined}
                   key={label}
                 >
-                  <span className="step-number">{index + 1}</span>
+                  <span className="step-number"></span>
                   <span className="step-label">{label}</span>
                 </li>
               ))}

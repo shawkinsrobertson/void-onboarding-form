@@ -32,10 +32,6 @@ export function Welcome() {
         
         {isComplete ? (
           <div className="completion" role="status">
-            <span className="completion-mark" aria-hidden="true">
-              ✓
-            </span>
-            <h2>Welcome back, {details.name}.</h2>
             <Review details={details} />
             <p>“Nearby is the country they call life. You will know it by its seriousness.”</p>
             <caption className="completion-caption">— Rainer Maria Rilke, <em>Book of Hours</em> I, 59</caption>

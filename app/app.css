@@ -19,6 +19,7 @@
   --color-text-muted: #8d8d8d;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --opacity: 0.25;
 }
 
 * {
@@ -99,7 +100,7 @@ button {
   min-width: 0;
   align-items: center;
   gap: 9px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .step-number {
@@ -108,7 +109,8 @@ button {
   height: 120px;
   flex: 0 0 8px;
   place-items: center;
-  border: 1px solid #d6d5ca;
+  background-color: rgb(204, 204, 204, 0.35);
+  border: 1px solid rgb(204, 204, 204, 0.15);
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -267,20 +269,32 @@ button {
 }
 
 .completion {
+  display: flex;
+  flex-direction: column;
   padding: 30px 0 18px;
   text-align: center;
 }
 
-.completion-mark {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 18px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: 1.5rem;
+.review-header{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(from var(--color-primary-soft) r g b / var(--opacity));
+  border-radius: 12px;
+  padding: 32px 24px;
+}
+
+.review-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .completion-caption {
@@ -292,6 +306,12 @@ button {
   line-height: 1.55;
 }
 
+.map-placeholder {
+  width: 100%;
+  height: 50vh;
+  background-color: #e0a000;
+  border-radius: 12px;
+}
 
 @media (max-width: 520px) {
   .onboarding-page {
@@ -304,16 +324,35 @@ button {
     border-radius: 18px;
   }
 
+  .onboarding-card h1 {
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 2.8rem;
+  }
+
+  .step-and-indicator {
+    flex-direction: column;
+  }
+
   .step-list {
+    flex-direction: row;
     gap: 8px;
     margin-bottom: 30px;
   }
 
   .step {
+    flex-direction: column;
     gap: 6px;
   }
 
   .step-label {
     font-size: 0.68rem;
+  }
+
+  .step-number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex: 0 0 auto;
   }
 }

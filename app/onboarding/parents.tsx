@@ -1,63 +1,67 @@
 import { useState, useEffect } from 'react';
-import type {CountryCode} from 'void-onboarding-form/app/onboarding/country-codes.ts';
+import { continentCountries } from './country-codes';
 
 type ParentsProps = {
   parentOne: string;
   parentTwo: string;
+  country: string;
   onChange: (updates: { parentOne?: string; parentTwo?: string }) => void;
   onBack: () => void;
   onComplete: () => void;
 };
 
-
-function App() {
-  const [data, setData] = useState([]);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch('https://jsonplaceholder.typicode.com/users'); //https://api.parser.name/?api_key=YOUR_KEY&endpoint=generate&country_code={country}&results=3
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        const json = await response.json();
-        setData(json);
-      } catch (err) {
-        setError(err.message);
-      }
+type NameApiResponse = {
+  data: {
+    name: {
+      firstname: { name: string };
+      lastname: { name: string };
     };
+  }[];
+};
 
-    fetchData();
-  }, []);
 
-  if (error) return <p>Error: {error}</p>;
-
-  //return array of names first + last to pass to generateNames function
-}
-
-const names = [ //no longer needed once api call is working
-  "Avery",
-  "Jordan",
-  "Morgan",
-  "Riley",
-  "Taylor",
-  "Casey",
-  "Jamie",
-  "Quinn",
-  "Cameron",
-  "Robin",
-  "Alex",
-  "Drew",
-];
+  //filter data based on country code from birth-time-location.tsx and return array of names first + last to pass to generateNames function
 
 export function Parents({
   parentOne,
   parentTwo,
+  country,
   onChange,
   onBack,
   onComplete,
 }: ParentsProps) {
+  const countryCode = continentCountries
+    .flatMap(({ countries }) => countries)
+    .find(item => item.country === country)?.code;
+  const [names, setNames] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchNames = async () => {
+        const response = await fetch("/api/names", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ countryCode }),
+        });
+    
+    
+
+  const result: NameApiResponse | null = await response.json();
+
+  if (!response.ok) {
+    throw new Error(`Name request failed (${response.status})`);
+  }
+
+  if (result === null) {
+  throw new Error("Name API returned no data.");
+} 
+  const nameList = result.data.map(item => `${item.name.firstname.name} ${item.name.lastname.name}`);
+  setNames(nameList); 
+  console.log(nameList);
+  
+}
+  void fetchNames();
+}, []);
+
   function generateNames() {
     const firstIndex = Math.floor(Math.random() * names.length);
     let secondIndex = Math.floor(Math.random() * (names.length - 1));
@@ -104,7 +108,7 @@ export function Parents({
           value={parentTwo}
         />
       </label>
-      <button className="secondary-button" onClick={generateNames} type="button">
+      <button className="secondary-button" disabled={names.length < 2} onClick={generateNames} type="button">
         Generate two names
       </button>
       <div className="button-row">

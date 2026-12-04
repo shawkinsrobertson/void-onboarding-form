@@ -12,6 +12,7 @@ export function Welcome() {
     name: "",
     birthDate: "",
     continent: "",
+    country: "",
     birthTime: "",
     parentOne: "",
     parentTwo: "",
@@ -67,6 +68,7 @@ export function Welcome() {
               <BirthTimeLocation
                 continent={details.continent}
                 birthTime={details.birthTime}
+                country={details.country}
                 onChange={updateDetails}
                 onBack={() => setStep(0)}
                 onContinue={() => setStep(2)}
@@ -76,6 +78,7 @@ export function Welcome() {
               <Parents
                 parentOne={details.parentOne}
                 parentTwo={details.parentTwo}
+                country={details.country}
                 onChange={updateDetails}
                 onBack={() => setStep(1)}
                 onComplete={() => setIsComplete(true)}

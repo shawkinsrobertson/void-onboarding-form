@@ -1,12 +1,15 @@
+import { continentCountries } from './country-codes';
+
 type BirthTimeLocationProps = {
   continent: string;
+  country: string;
   birthTime: string;
-  onChange: (updates: { continent?: string; birthTime?: string }) => void;
+  onChange: (updates: { continent?: string; country?: string; birthTime?: string }) => void;
   onBack: () => void;
   onContinue: () => void;
 };
 
-const continents = [
+const continents = [ 
   "Africa",
   "Asia",
   "Europe",
@@ -15,8 +18,12 @@ const continents = [
   "Oceania",
 ];
 
+const countryList = (continent:string) => 
+  continentCountries.find(item => item.continent === continent)?.countries ?? [];
+
 export function BirthTimeLocation({
   continent,
+  country,
   birthTime,
   onChange,
   onBack,
@@ -25,6 +32,9 @@ export function BirthTimeLocation({
   function chooseRandomDetails() {
     const randomContinent =
       continents[Math.floor(Math.random() * continents.length)];
+    const randomCountry = countryList(randomContinent)[
+      Math.floor(Math.random() * countryList(randomContinent).length)
+    ].country;
     const minutesSinceMidnight = Math.floor(Math.random() * 24 * 60);
     const hours = String(Math.floor(minutesSinceMidnight / 60)).padStart(
       2,
@@ -34,6 +44,7 @@ export function BirthTimeLocation({
 
     onChange({
       continent: randomContinent,
+      country: randomCountry,
       birthTime: `${hours}:${minutes}`,
     });
   }
@@ -63,6 +74,23 @@ export function BirthTimeLocation({
           {continents.map((option) => (
             <option key={option} value={option}>
               {option}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Country of birth</span>
+        <select
+          onChange={(event) => onChange({ country: event.target.value })}
+          required
+          value={country}
+        >
+          <option disabled value="">
+            Choose a country
+          </option>
+          {countryList(continent).map((item) => (
+            <option key={item.code} value={item.country}>
+              {item.country}
             </option>
           ))}
         </select>

@@ -77,18 +77,21 @@ function convertDateFormat(dateStr:string) {
 
   return(
     <> 
-    <section className="review-header">
-      <h2>You're in!</h2>
-      <div id="map" role="region" aria-label="Map" className="leaflet-container"></div>
-    </section>
     <section className="review-card" aria-label="Review your details">
         <h3>Your Next Start</h3>
+        <div id="map" role="region" aria-label="Map" className="leaflet-container"></div>
         <hr className="divider"></hr>
         <div className="review-content">
           <p><span>Who:</span> {details.name}</p>
           <p><span>When:</span> {convertDateFormat(details.birthDate)}</p>
           <p><span>Where:</span> {details.country}, {details.continent}</p>
           <p><span>To Whom:</span> {details.parentOne} and {details.parentTwo}</p>
+        </div>
+        <div className="email-results button-row">
+          <label className="field">
+            <input type="email" placeholder="coming soon" />
+          </label>
+          <button className="primary-button">Email me my next life</button>
         </div>
     </section>
     </>

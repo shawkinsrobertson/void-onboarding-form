@@ -257,6 +257,16 @@ button {
   margin-top: 4px;
 }
 
+.email-results {
+  width: 90%;
+  margin: 0 auto;
+  align-items: flex-end;
+}
+
+.email-results .field {
+  flex: 1;
+}
+
 .back-button {
   padding: 0 14px;
   border: 1px solid transparent;
@@ -293,7 +303,6 @@ button {
 
 .review-card h3 {
   font-size: 1.5rem;
-  margin-bottom: 24px;
 }
 
 .divider {
@@ -302,12 +311,12 @@ button {
   background-color: transparent;
   width: 90%;
   border: 0.5px solid rgb(from var(--color-primary-soft) r g b / var(--opacity));
-  margin-bottom: 16px;
 }
 
 .review-card {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   background-color: rgb(from var(--color-primary-soft) r g b / var(--opacity));
   border-radius: 12px;
   padding: 32px 24px;
@@ -373,6 +382,11 @@ button {
     flex-direction: row;
     gap: 8px;
     margin-bottom: 30px;
+  }
+
+  .email-results {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .step {

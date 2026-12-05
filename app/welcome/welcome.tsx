@@ -28,6 +28,7 @@ export function Welcome() {
       <section className="onboarding-card" >
         <div className="title" aria-labelledby="onboarding-title">
           <h1 id="onboarding-title">Void</h1>
+          <p id="onboarding-tagline">Choose the starting point of your next life.</p>
         </div>
         
         {isComplete ? (

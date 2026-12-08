@@ -1,87 +1,39 @@
-# Welcome to React Router!
+# Void Onboarding Form
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A guided onboarding experience that imagines the beginning of a new life and emails you the details.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+
+![Welcome screen](screenshots/welcome.png)
+
+![Review screen with map](screenshots/review.png)
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- Multi-step form for a name, birth date, birth time and place, and parent or guardian names.
+- Surprise option for a random birth place and time, plus generated parent names.
+- Interactive map of the selected country, included with the details in an email.
 
-## Getting Started
+## Tech stack
 
-### Installation
+React, TypeScript, React Router, CSS, Tailwind CSS, Leaflet, `dom-to-image-more`, React Email, and Resend.
 
-Install the dependencies:
+## Run locally
+
+Create a `.env` file in this project directory with the API credentials:
+
+```env
+NAME_PARSER_API_KEY=your_name_parser_api_key
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=your_verified_sender
+```
+
+Then install dependencies and start the development server:
 
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+## Notes
 
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Name generation, map lookup, and email delivery depend on external services. Email appearance can vary by email client. Keep API credentials in environment variables and do not commit `.env`.

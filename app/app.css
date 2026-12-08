@@ -15,7 +15,7 @@
   --color-primary-subtle: #fff9ee;
   --color-primary-border: #e7c98f;
   --color-text: #272628;
-  --color-text-secondary: #e3d8e8;
+  --color-text-secondary: #fffdfb;
   --color-text-muted: #8d8d8d;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -287,6 +287,7 @@ button {
 }
 
 .completion {
+  min-height: 950px;
   display: flex;
   flex-direction: column;
   padding: 30px 0 18px;

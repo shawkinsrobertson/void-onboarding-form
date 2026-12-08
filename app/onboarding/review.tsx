@@ -57,31 +57,48 @@ export function Review({ details }: ReviewProps) {
    useEffect(() => {
   if (!coords) return;
 
-  const map = new L.Map("map").setView(
+  const map = new L.Map("map", { fadeAnimation: false }).setView(
     [Number(coords.lat), Number(coords.lon)],
     5,
   );
 
  const tileLayer = new L.TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
+    crossOrigin: "anonymous",
   });
 
- tileLayer.on("load", () => {
+ tileLayer.on("tileerror", (event) => {
+   console.error("Leaflet tile failed to load", {
+     url: event.tile instanceof HTMLImageElement ? event.tile.src : undefined,
+     coords: event.coords,
+     error: event.error,
+   });
+ });
+
+ tileLayer.on("load", async () => {
     const mapElement = map.getContainer();
 
-   void domToImage
-     .toPng(mapElement, {
+   try {
+     const tiles = Array.from(
+       mapElement.querySelectorAll<HTMLImageElement>(".leaflet-tile"),
+     );
+     await Promise.all(tiles.map((tile) => tile.decode()));
+
+     const png = await domToImage.toPng(mapElement, {
        width: mapElement.clientWidth,
        height: mapElement.clientHeight,
-     })
-     .then(setMapPng)
-     .catch((captureError: unknown) => {
-       setError(
-         captureError instanceof Error
-           ? `Could not create map image: ${captureError.message}`
-           : "Could not create map image.",
-       );
+       onImageError: (resourceError) => {
+         console.error("Could not embed a map image during capture", resourceError);
+       },
      });
+     setMapPng(png);
+   } catch (captureError: unknown) {
+     setError(
+       captureError instanceof Error
+         ? `Could not create map image: ${captureError.message}`
+         : "Could not create map image.",
+     );
+   }
  });
 
   tileLayer.addTo(map);
@@ -127,6 +144,7 @@ async function sendEmail(event: FormEvent<HTMLFormElement>) {
     }
 
     setSent(true);
+    setEmail("");
   } catch (sendError) {
     setError(
       sendError instanceof Error ? sendError.message : "Failed to send email.",
@@ -149,9 +167,9 @@ async function sendEmail(event: FormEvent<HTMLFormElement>) {
         </div>
         <form className="email-results button-row" onSubmit={sendEmail}>
           <label className="field">
-            <span>Email address</span>
             <input
               type="email"
+              placeholder="example@email.com"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}

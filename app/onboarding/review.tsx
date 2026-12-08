@@ -1,8 +1,8 @@
 import type { OnboardingDetails } from "../onboarding/types";
-import {LeafletMap, TileLayer} from 'leaflet';
+import domToImage from "dom-to-image-more";
 import * as L from "leaflet";
-import 'leaflet/styles.css';
-import { useState, useEffect } from "react";
+import "leaflet/styles.css";
+import { useState, useEffect, type FormEvent } from "react";
 
 type ReviewProps = { details: OnboardingDetails };
 
@@ -17,6 +17,10 @@ export function Review({ details }: ReviewProps) {
   const [coords, setCoords] = useState<{ lat: string; lon: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mapPng, setMapPng] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const country = details.country;
 
   useEffect(() => {
@@ -38,7 +42,6 @@ export function Review({ details }: ReviewProps) {
           setCoords({ lat: data[0].lat, lon: data[0].lon });
         } else {
           setError("No results found.");
-          console.log(error);
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -59,22 +62,79 @@ export function Review({ details }: ReviewProps) {
     5,
   );
 
- new L.TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+ const tileLayer = new L.TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
-  }).addTo(map);
+  });
+
+ tileLayer.on("load", () => {
+    const mapElement = map.getContainer();
+
+   void domToImage
+     .toPng(mapElement, {
+       width: mapElement.clientWidth,
+       height: mapElement.clientHeight,
+     })
+     .then(setMapPng)
+     .catch((captureError: unknown) => {
+       setError(
+         captureError instanceof Error
+           ? `Could not create map image: ${captureError.message}`
+           : "Could not create map image.",
+       );
+     });
+ });
+
+  tileLayer.addTo(map);
 
   new L.Marker([Number(coords.lat), Number(coords.lon)]).addTo(map)
     .bindPopup(`Where ${details.name}'s journey begins`)
     .openPopup();
 
+
   return () => {map.remove()};
-}, [coords]);
+}, [coords, details.name]);
 
 function convertDateFormat(dateStr:string) {
   const [year, month, day] = dateStr.split('-');
   return `${month}-${day}-${year}`;
 }
 
+async function sendEmail(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  if (!mapPng) return;
+
+  setIsSending(true);
+  setError(null);
+  setSent(false);
+
+  try {
+    const response = await fetch("/api/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, details, mapPng }),
+    });
+
+    if (!response.ok) {
+      const result: unknown = await response.json().catch(() => null);
+      const message =
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : "Failed to send email.";
+      throw new Error(message);
+    }
+
+    setSent(true);
+  } catch (sendError) {
+    setError(
+      sendError instanceof Error ? sendError.message : "Failed to send email.",
+    );
+  } finally {
+    setIsSending(false);
+  }
+}
   return(
     <> 
     <section className="review-card" aria-label="Review your details">
@@ -87,12 +147,26 @@ function convertDateFormat(dateStr:string) {
           <p><span>Where:</span> {details.country}, {details.continent}</p>
           <p><span>To Whom:</span> {details.parentOne} and {details.parentTwo}</p>
         </div>
-        <div className="email-results button-row">
+        <form className="email-results button-row" onSubmit={sendEmail}>
           <label className="field">
-            <input type="email" placeholder="coming soon" />
+            <span>Email address</span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
           </label>
-          <button className="primary-button">Email me my next life</button>
-        </div>
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={!mapPng || isSending}
+          >
+            {isSending ? "Sending..." : "Email me my next life"}
+          </button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        {sent && <p role="status">Email sent.</p>}
     </section>
     </>
   )

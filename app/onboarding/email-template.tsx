@@ -1,33 +1,32 @@
-import * as React from 'react';
+import { Img } from "react-email";
+import type { OnboardingDetails } from "./types";
 
 interface EmailTemplateProps {
-    map: URL;
-    firstName: string;
-    lastName: string;
-    continent: string;
-    country: string;
-    birthdate: string;
-    birthtime:string;
-    parentOne: string;
-    parentTwo: string;
+  map: string;
+  details: OnboardingDetails;
 }
 
-export function EmailTemplate({ firstName, lastName, continent, country, birthdate, birthtime, parentOne, parentTwo }: EmailTemplateProps) {
+export function EmailTemplate({ map, details }: EmailTemplateProps) {
   return (
     <div>
-      <h1>{firstName}'s New Beginning</h1>
-      <div className='map-img'></div>
-      <div className='email-detail-line'>
-        <p className='email-detail'>{firstName}, {lastName}</p>
-        <p className='email-detail'>{country}, {continent}</p>
-        <p className='email-detail'>{birthdate}, {birthtime}</p>
-        <p className='email-detail'>{parentOne}, {parentTwo}</p>
+      <h1>{details.name}'s New Beginning</h1>
+      <Img
+        src={map}
+        alt={`Map of ${details.country}`}
+        width="600"
+        style={{ display: "block", width: "100%", maxWidth: "600px", height: "auto" }}
+      />
+      <div>
+        <p>{details.name}</p>
+        <p>{details.country}, {details.continent}</p>
+        <p>{details.birthDate}, {details.birthTime}</p>
+        <p>{details.parentOne}, {details.parentTwo}</p>
       </div>
-      <div className='email-saluatation'>
+      <div>
         <p></p>
-        <div className='email-poem-section'>
-            <h2 className='poem-title'>Go to the Limits of Your Longing</h2>
-            <p className='poem'>`
+        <div>
+            <h2>Go to the Limits of Your Longing</h2>
+            <p>`
                 God speaks to each of us as he makes us,
                 then walks with us silently out of the night.
 
@@ -49,7 +48,7 @@ export function EmailTemplate({ firstName, lastName, continent, country, birthda
 
                 Give me your hand.
             `</p>
-            <caption className='poem-attribution'>— Rainer Maria Rilke, <em>Book of Hours</em> I, 59, translated by Anita Barrows and Joanna Macy. The original German can be found <a href='http://rainer-maria-rilke.de/05a059gottsprichtnur.html'>here</a>.</caption>
+            <p>— Rainer Maria Rilke, <em>Book of Hours</em> I, 59, translated by Anita Barrows and Joanna Macy. The original German can be found <a href='http://rainer-maria-rilke.de/05a059gottsprichtnur.html'>here</a>.</p>
         </div>
       </div>
 

@@ -1,0 +1,27 @@
+# Void Onboarding Form
+
+## What I built
+
+I built a responsive, multi-step onboarding experience that collects birth details and parent or guardian names. Users can enter their own details or use random-name and place generators.
+
+The completed form displays a country map and sends the onboarding details in an email. The project uses an external name API, OpenStreetMap, Leaflet, and Resend.
+
+## Frontend Decisions
+
+I used React and TypeScript to keep the form steps and shared state simple. A small server layer validates API requests and keeps API keys out of the browser.
+
+I used browser validation for immediate feedback and server validation for a safer submission boundary. The interface includes loading, retry, success, and error states for generated names, map creation, and email delivery.
+
+I designed the form with clear field labels, native form controls, keyboard focus styles, and responsive layouts.
+
+## What I learned
+
+I learned how form state, native browser validation, and custom validation interact. I also learned to validate external API responses because network success does not guarantee usable data.
+
+Building this project improved my understanding of React effects, API routes, external-service errors, and map rendering. It also showed the importance of checking one validation boundary as carefully as another.
+
+## What I would improve
+
+I would add automated tests for validation, API responses, and the complete form flow. I would also improve map loading and retry behavior when external tiles are unavailable.
+
+I would split the React components and validation helpers into smaller modules as the project grows. I would add accessibility testing and a stronger loading design for slower network connections.

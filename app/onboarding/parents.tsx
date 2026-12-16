@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { continentCountries } from './country-codes';
 
 type ParentsProps = {
@@ -26,6 +26,7 @@ export function Parents({
   const [names, setNames] = useState<string[]>([]);
   const [namesLoading, setNamesLoading] = useState(true);
   const [namesError, setNamesError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -113,6 +114,10 @@ export function Parents({
       secondIndex += 1;
     }
 
+    const secondInput = formRef.current?.elements.namedItem(
+      "parentTwo",
+    ) as HTMLInputElement | null;
+    secondInput?.setCustomValidity("");
     onChange({
       parentOne: names[firstIndex],
       parentTwo: names[secondIndex],
@@ -121,6 +126,7 @@ export function Parents({
 
   return (
     <form
+      ref={formRef}
       className="step-content"
       onSubmit={(event) => {
         event.preventDefault();

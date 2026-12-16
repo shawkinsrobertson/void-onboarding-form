@@ -16,6 +16,8 @@ interface NominatimResult {
 export function Review({ details }: ReviewProps) {
   const [coords, setCoords] = useState<{ lat: string; lon: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mapError, setMapError] = useState<string | null>(null);
+  const [mapAttempt, setMapAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [mapPng, setMapPng] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -26,7 +28,9 @@ export function Review({ details }: ReviewProps) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    setError(null);
+    setMapError(null);
+    setCoords(null);
+    setMapPng(null);
 
     (async () => {
       try {
@@ -41,21 +45,24 @@ export function Review({ details }: ReviewProps) {
         if (data.length > 0) {
           setCoords({ lat: data[0].lat, lon: data[0].lon });
         } else {
-          setError("No results found.");
+          setMapError("No results found.");
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setMapError(err instanceof Error ? err.message : "Could not load the map.");
       } finally {
         setLoading(false);
       }
     })();
 
     return () => controller.abort();
-  }, [country]);
+  }, [country, mapAttempt]);
 
    useEffect(() => {
   if (!coords) return;
+  setLoading(true);
+  setMapPng(null);
+  setMapError(null);
 
   const map = new L.Map("map", { fadeAnimation: false }).setView(
     [Number(coords.lat), Number(coords.lon)],
@@ -68,6 +75,9 @@ export function Review({ details }: ReviewProps) {
   });
 
  tileLayer.on("tileerror", (event) => {
+   setLoading(false);
+   setMapPng(null);
+   setMapError("Could not load the map tiles.");
    console.error("Leaflet tile failed to load", {
      url: event.tile instanceof HTMLImageElement ? event.tile.src : undefined,
      coords: event.coords,
@@ -92,8 +102,10 @@ export function Review({ details }: ReviewProps) {
        },
      });
      setMapPng(png);
+     setLoading(false);
    } catch (captureError: unknown) {
-     setError(
+     setLoading(false);
+     setMapError(
        captureError instanceof Error
          ? `Could not create map image: ${captureError.message}`
          : "Could not create map image.",
@@ -170,6 +182,7 @@ async function sendEmail(event: FormEvent<HTMLFormElement>) {
             <input
               type="email"
               placeholder="example@email.com"
+              maxLength={254}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -183,6 +196,19 @@ async function sendEmail(event: FormEvent<HTMLFormElement>) {
             {isSending ? "Sending..." : "Email me my next life"}
           </button>
         </form>
+        {loading && <p role="status">Preparing map...</p>}
+        {mapError && (
+          <div role="alert">
+            <p>{mapError}</p>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => setMapAttempt((attempt) => attempt + 1)}
+            >
+              Retry map
+            </button>
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
         {sent && <p role="status">Email sent.</p>}
     </section>

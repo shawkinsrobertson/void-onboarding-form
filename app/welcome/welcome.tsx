@@ -107,6 +107,7 @@ function WelcomeStep({
         className="step-content"
         onSubmit={(event) => {
           event.preventDefault();
+          onChange({ name: name.trim() });
           onContinue();
         }}
       >
@@ -120,6 +121,8 @@ function WelcomeStep({
           autoComplete="name"
           name="name"
           type="text"
+          maxLength={100}
+          pattern=".*\S.*"
           onChange={(event) => onChange({ name: event.target.value })}
           placeholder="e.g. Alex"
           required

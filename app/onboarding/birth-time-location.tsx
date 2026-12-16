@@ -64,7 +64,9 @@ export function BirthTimeLocation({
       <label className="field">
         <span>Continent of birth</span>
         <select
-          onChange={(event) => onChange({ continent: event.target.value })}
+          onChange={(event) =>
+            onChange({ continent: event.target.value, country: "" })
+          }
           required
           value={continent}
         >
